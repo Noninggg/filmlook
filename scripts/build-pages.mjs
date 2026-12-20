@@ -22,6 +22,7 @@ const html = template
   .replace('<script>@@APP@@</script>', '<script src="./app.js"></script>')
   .replace('<link rel="icon" href="data:,">', readFileSync('demo/pages-head.html', 'utf8'))
   .replace('<!-- PAGES_NAV -->','<button id="watch" data-icon="play"><span data-t="watch"></span></button>')
+  .replace('<!-- PAGES_REPO -->','<a class="repo" href="https://github.com/Noninggg/filmlook" target="_blank" rel="noopener" data-tip="repo"><span aria-hidden="true">☆</span> GitHub</a>')
   .replace('<!-- PAGES_INFO -->', readFileSync('demo/pages-info.html', 'utf8'));
 if (html.includes('@@') || !html.includes('id="tour"')) throw Error('Incomplete Pages build');
 writeFileSync(dir + '/index.html', html);

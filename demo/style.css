@@ -90,6 +90,11 @@ h2{font-size:22px;letter-spacing:-.04em;font-weight:740}
 #tabs button[aria-pressed=true]{color:white;background:var(--accent)}
 #tabs svg{width:16px}
 .scroll{gap:7px;margin-left:auto}
+.repo{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;height:35px;white-space:nowrap;border-radius:20px;font-weight:680;font-size:14px;color:var(--accent);text-decoration:none;border:1px solid var(--line);background:#ffffff80}
+.repo span{font-size:20px;line-height:1}
+.repo:hover,.repo:focus-visible{background:var(--tint);border-color:var(--accent)}
+@media(max-width:960px){.catalogHead{flex-wrap:wrap;gap:10px}#tabs{order:3;width:100%;overflow:auto;scrollbar-width:none}.repo{font-size:13px;padding:0 9px;height:32px}}
+@media(max-width:380px){.catalogHead .scroll{gap:4px}.repo{gap:2px;padding:0 6px}.catalogHead h2{font-size:16px}}
 .scroll button{min-width:35px;height:35px;border-radius:50%}
 #frames{display:flex;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px;padding:5px;margin:0 -5px}
 #frames::-webkit-scrollbar{display:none}

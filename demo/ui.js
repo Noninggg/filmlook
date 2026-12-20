@@ -41,6 +41,8 @@ export const words = {
   cameraType:['카메라','CAMERA','相机','カメラ'],
   filmType:['필름','FILM','胶片','フィルム'],
   phoneType:['휴대폰','MOBILE','手机','携帯電話'],
+  repo:['GitHub에서 소스 보기 및 스타 주기','View and star filmlook on GitHub','在 GitHub 查看源码并加星','GitHub でソースを見てスターを付ける'],
+  recipes:['필터 소스 보기','View preset code','查看滤镜源码','フィルターのコードを見る'],
   watch:['소개 영상','Watch preview','观看演示','紹介動画'],
   tourTitle:['사진 한 장, 15가지 색감','One photo. 15 looks.','一张照片，15 种风格','1枚の写真、15通りの表情'],
   project:['코드에서도 만나는 filmlook','Build with filmlook','用 filmlook 开发','filmlook で開発する'],

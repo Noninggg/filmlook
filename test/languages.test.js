@@ -30,3 +30,10 @@ it('translates all controls, preset descriptions and preview subtitles', () => {
     expect(subs).toContain('00:00:51.000');
   }
 });
+
+it('links every documented preset to the matching live editor look', () => {
+  const table = readFileSync('README.md','utf8').split('## Presets\n')[1].split('## Options')[0];
+  const links = [...table.matchAll(/^\| `([\w-]+)` \| .*?\((https:\/\/noninggg\.github\.io\/filmlook\/\?look=[\w-]+)\)/gm)];
+  expect(links.map(([,id])=>id)).toEqual(presetNames);
+  for (const [,id,url] of links) expect(new URL(url).searchParams.get('look')).toBe(id);
+});
