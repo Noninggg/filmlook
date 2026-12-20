@@ -3,6 +3,10 @@ export const collection = {
   'fujifilm-x100v': ['camera',2020,'range','16614e 679b83 b2ccac eddcaa db925d','차분한 초록빛과 부드러운 햇살','Soft greens and amber sunlight','柔和的绿色与琥珀色阳光','穏やかな緑と琥珀色の日差し'],
   'golden-hour': ['film',1988,'gold','a44919 ed8823 ffc333 fde8a9 eb4431','따스한 노란빛과 선명한 빨강','Golden light and rich reds','金色暖光与鲜艳的红色','黄金色の光と鮮やかな赤'],
   'early-phone': ['phone',2007,'silver','375979 7095ac c4d3d9 f1dfbe b4afa2','은은한 녹색과 거친 그림자','Soft focus and grainy shadows','柔焦与带颗粒感的暗部','柔らかなピントと粒状感のある影'],
+  'iphone-6': ['phone',2014,'six','886024 b68345 d9b26b f2dfb8 95b8af','은은한 디테일과 꿀빛 햇살','Soft detail and honey light','柔和细节与蜂蜜色阳光','柔らかな描写と蜂蜜色の光'],
+  'iphone-6-plus': ['phone',2014,'six-plus','425b74 688daa 9bb6cf d4e3e9 f5cc96','푸른 그림자와 부드럽게 번지는 빛','Cool shadows and glowing lights','冷调阴影与柔光','青みのある影と淡い光のにじみ'],
+  'iphone-6s': ['phone',2015,'sixs','9d4958 c27878 e3a9a0 fadecb 658e9d','또렷한 윤곽과 장밋빛 하이라이트','Crisp edges and rosy highlights','清晰轮廓与玫瑰色高光','くっきりした輪郭とバラ色の光'],
+  'iphone-6s-plus': ['phone',2015,'sixs-plus','166465 458984 8fb7ae dbe6db f8c47e','깊은 청록빛과 깨끗한 흰색','Deep teal and clean whites','深青色阴影与纯净白色','深い青緑と澄んだ白'],
   'sony-mavica-fd7': ['camera',1997,'mavica','76522b b5793d e7ac5e f8dba3 737846','호박빛 햇살과 올리브색 그림자','Amber light and olive shadows','琥珀色阳光与橄榄绿阴影','琥珀色の光とオリーブ色の影'],
   'sony-dsc-t1': ['camera',2003,'sony','3e559e 7291be b5d7ea f7e4c3 f8897b','차가운 플래시와 빛나는 하이라이트','Cool flash and glowing highlights','冷色闪光与明亮的高光','冷たい閃光とにじむハイライト'],
   'warm-portrait': ['film',1998,'portra','994659 c7777c e9ad93 f7d6b5 a6b69a','화사한 피부 톤과 파스텔 색감','Warm skin and pastel highlights','温暖的肤色与柔和的高光','温かい肌色と淡いハイライト'],
@@ -58,7 +62,23 @@ export function drawGear(kind, palette) {
     box(x+3,y+3,3,1,'#627c93');
   }
   round(17,50,54,3,'#17251420',1);
-  if(['black','silver','nokia'].includes(kind)) {
+  if(kind.startsWith('six')) {
+    const plus=kind.endsWith('-plus'), s=kind.startsWith('sixs');
+    const x=plus?30:32, y=plus?1:5, w=88-2*x, h=51-y;
+    const metal={six:'#e4cda6','six-plus':'#abb1b5',sixs:'#e8b8ae','sixs-plus':'#cdd4d6'}[kind];
+    round(x,y,w,h,ink,5);
+    round(x+1,y+1,w-2,h-2,metal,4);
+    box(x+2,y+2,1,h-5,'#ffffff66');
+    for(const yy of [y+9,42]) box(x+1,yy,w-2,1,white);
+    disk(x+6,y+5,3,gray);disk(x+6,y+5,2,ink);
+    box(x+5,y+4,1,1,palette[3]);box(x+10,y+5,1,1,gray);
+    disk(x+13,y+5,1,white);
+    disk(44,24,3,palette[0]);box(45,19,2,2,palette[0]);
+    if(s) {
+      round(41,33,7,7,gray,1);box(42,34,5,5,metal);
+      for(const [dx,dy] of [[0,0],[1,0],[-1,0],[-1,1],[0,1],[1,1],[1,2],[0,2],[-1,2]]) box(44+dx,35+dy,1,1,gray);
+    }
+  } else if(['black','silver','nokia'].includes(kind)) {
     round(31,2,26,49,ink,4);
     round(32,3,24,47,steel,3);
     round(33,4,22,45,kind==='silver'?light:dark,3);

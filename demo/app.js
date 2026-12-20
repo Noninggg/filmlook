@@ -159,8 +159,17 @@ async function render() {
   } catch { toast('failed'); }
   finally { running=false; stage.classList.remove('working'); }
 }
-async function populate() {
+// Keep one thumbnail request in flight. A new batch invalidates the old one
+// without replacing the worker handler while it is awaiting a response.
+let thumbnailQueue=Promise.resolve();
+function populate() {
   const id=++thumbId;
+  const work=thumbnailQueue.then(()=>drawThumbnails(id));
+  thumbnailQueue=work.catch(()=>{ if(id===thumbId) toast('failed'); });
+  return thumbnailQueue;
+}
+async function drawThumbnails(id) {
+  if(id!==thumbId) return;
   const small=scale($('before'),230);
   for(const n of keys) {
     const result=await thumb(small,n,{seed:state.seed,dateStamp:state.stamp});
@@ -353,11 +362,7 @@ $('link').onclick=async()=>{
   catch {prompt(t('share'),url.href);}
 };
 $('code').onclick=()=>{
-  // New looks are not in npm 0.1.2 yet. Pass their steps as a portable recipe.
-  const previewKeys = ['sony-mavica-fd7','nokia-7650','sony-dsc-t1','canon-g7-x-ii','fujifilm-x100v','leica-m11-monochrom'];
-  const recipe = previewKeys.includes(state.look)
-    ? JSON.stringify(F.presets[state.look].steps,null,2)
-    : JSON.stringify(state.look);
+  const recipe = JSON.stringify(state.look);
   $('snippet').textContent="import { applyLook } from 'filmlook';\n\nconst look = "+recipe+";\nconst result = applyLook(imageData, look, "+JSON.stringify(options(),null,2)+");";
   $('dialog').showModal();
 };

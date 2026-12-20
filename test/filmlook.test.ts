@@ -28,7 +28,7 @@ const date = new Date(2003, 6, 14);
 
 describe('applyLook', () => {
   it('runs every preset, keeps the size and returns valid pixels', () => {
-    expect(presetNames.length).toBeGreaterThanOrEqual(16);
+    expect(presetNames.length).toBeGreaterThanOrEqual(20);
     for (const name of presetNames) {
       const out = applyLook(scene, name, { date });
       expect(out.width).toBe(160);
@@ -219,10 +219,28 @@ describe('presets', () => {
     expect(presets['early-phone'].label).toBe('iPhone (1st generation)');
     expect(presets['phone-2010'].label).toBe('iPhone 4');
     expect(presets['digicam-2003'].label).toBe('Canon PowerShot A10');
-    const ids = ['early-phone', 'phone-2010', 'digicam-2003', 'nokia-7650',
+    const ids = ['early-phone', 'phone-2010', 'iphone-6', 'iphone-6-plus', 'iphone-6s', 'iphone-6s-plus', 'digicam-2003', 'nokia-7650',
       'sony-dsc-t1', 'sony-mavica-fd7', 'canon-g7-x-ii', 'fujifilm-x100v', 'leica-m11-monochrom'];
     const outputs = ids.map(id => applyLook(scene, id, { seed: 7, dateStamp: false }).data);
     expect(new Set(outputs.map(data => data.join(','))).size).toBe(ids.length);
+  });
+
+  it.each([
+    ['iphone-6', 'iPhone 6', 8],
+    ['iphone-6-plus', 'iPhone 6 Plus', 8],
+    ['iphone-6s', 'iPhone 6s', 12],
+    ['iphone-6s-plus', 'iPhone 6s Plus', 12],
+  ] as const)('applies %s without mutating the source or changing alpha', (id, label, megapixels) => {
+    const input = solid(41, 53, [126, 170, 82], 145);
+    const original = input.data.slice();
+    expect(presets[id].label).toBe(label);
+    expect(presets[id].steps[0]).toEqual({ effect: 'resample', megapixels });
+    const out = applyLook(input, id, { seed: 7 });
+    expect(out.data.every((v, i) => i % 4 !== 3 || v === 145)).toBe(true);
+    expect(meanAbsDiff(out.data, original)).toBeGreaterThan(1);
+    expect(meanAbsDiff(out.data, applyLook(input, presets[id], { seed: 7 }).data)).toBe(0);
+    expect(meanAbsDiff(original, applyLook(input, id, { intensity: 0 }).data)).toBe(0);
+    expect(input.data.every((v, i) => v === original[i])).toBe(true);
   });
 
   it('keeps the Mavica VGA treatment repeatable and preserves the input size', () => {

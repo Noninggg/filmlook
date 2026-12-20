@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- Added iPhone 6, 6 Plus, 6s and 6s Plus presets with individual color palettes and four-language studio descriptions.
+- Serialized thumbnail rendering during rapid changes and simplified copied examples to use published preset IDs.
+
 ## 0.1.3
 
 - Added `sony-mavica-fd7`, inspired by the 1997 Sony Mavica MVC-FD7.
