@@ -1,3 +1,5 @@
+import {defaults,settings,develop,metadata,frame,bindRoom} from './darkroom.js';
+import {bindStudio} from './studio.js';
 import {collection, drawGear} from './gear.js';
 import {icon, words, languages, languageIndex} from './ui.js';
 
@@ -11,6 +13,7 @@ function number(key,min,max,fallback) {
   return params.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : fallback;
 }
 const state = {
+  ...settings(params),
   look:keys.includes(params.get('look')) ? params.get('look') : keys[0],
   strength:number('strength',0,100,100), seed:number('seed',1,9999,7), stamp:params.get('stamp') !== '0'
 };
@@ -33,6 +36,8 @@ const hasStamp = key => F.presets[key].steps.some(s => s.effect === 'dateStamp')
 const frames = $('frames');
 const stage = $('stage');
 const tiles = new Map();
+let info='';
+const recipe = (key=state.look) => F.developLook(key,develop(state));
 const options = () => ({ intensity:state.strength/100, seed:state.seed, dateStamp:state.stamp });
 
 document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
@@ -52,6 +57,7 @@ function language() {
   $('currentLanguage').textContent = locale.label;
   for(const [key,button] of tiles) button.querySelector('span').textContent=label(key);
   describeLook();
+  room.list();
   document.querySelectorAll('[data-t]').forEach(el => el.textContent=t(el.dataset.t));
   document.querySelectorAll('[data-tip]').forEach(el => {
     el.title=t(el.dataset.tip);
@@ -121,10 +127,11 @@ function processor() {
 const preview=processor(), thumb=processor(), full=processor();
 let photo, source, version=0, running=false, thumbId=0, photoId=0;
 function scale(image,max) {
-  const ratio=Math.min(1,max/Math.max(image.width,image.height));
+  const w=image.videoWidth||image.width,h=image.videoHeight||image.height;
+  const ratio=Math.min(1,max/Math.max(w,h));
   const c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(image.width*ratio));
-  c.height=Math.max(1,Math.round(image.height*ratio));
+  c.width=Math.max(1,Math.round(w*ratio));
+  c.height=Math.max(1,Math.round(h*ratio));
   const ctx=c.getContext('2d');
   ctx.drawImage(image,0,0,c.width,c.height);
   return ctx.getImageData(0,0,c.width,c.height);
@@ -143,7 +150,7 @@ async function render() {
   try {
     while(true) {
       const id=version;
-      const result=await preview(source,state.look,options());
+      const result=await preview(source,recipe(),options());
       if(id!==version) continue;
       const last=$('previous'), next=$('after');
       if(shown && shown!==state.look && !motion.matches) {
@@ -153,6 +160,7 @@ async function render() {
         last.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out'});
       }
       paint(next,result);
+      frame(next,state.edge,info);
       shown=state.look;
       break;
     }
@@ -182,10 +190,11 @@ async function load(file) {
   try {
     const img=file ? await createImageBitmap(file,{imageOrientation:'from-image'}) : $('scene');
     if(!file) await img.decode();
+    const details=await metadata(file);
     if(id!==photoId) { img.close?.(); return; }
     source=scale(img,1200);
     photo?.close?.();
-    photo=img;
+    photo=img;info=details;room.update();
     shown=null;
     $('previous').getAnimations().forEach(a=>a.cancel());
     paint($('before'),source);
@@ -242,11 +251,12 @@ $('heart').onclick=()=>{
   if(category==='favorites') filter(category);
 };
 function controls() {
-  $('reroll').hidden=!F.presets[state.look].steps.some(s=>s.effect==='grain');
+  room.update();
+  $('reroll').hidden=state.noise<=0 && !F.presets[state.look].steps.some(s=>s.effect==='grain');
   $('amount').textContent=state.strength+'%';
   $('intensity').value=state.strength;
   $('intensity').style.setProperty('--fill',state.strength+'%');
-  $('stampRow').hidden=!hasStamp(state.look);
+  $('stampRow').hidden=!state.day && !hasStamp(state.look);
   $('stamp').checked=state.stamp;
 }
 function select(key,direction=1) {
@@ -292,11 +302,11 @@ $('random').onclick=()=>{
   select(items[Math.floor(Math.random()*items.length)]);
 };
 $('reset').onclick=()=>{
-  Object.assign(state,{strength:100,seed:7,stamp:true});
+  Object.assign(state,defaults,{strength:100,seed:7,stamp:true});
   controls();render();populate();toast('resetDone');
 };
 $('intensity').oninput=e=>{state.strength=+e.target.value;controls();render();};
-$('stamp').onchange=e=>{state.stamp=e.target.checked;render();populate();};
+$('stamp').onchange=e=>{state.stamp=e.target.checked;controls();render();populate();};
 $('reroll').onclick=()=>{state.seed=1+Math.floor(Math.random()*9999);render();populate();};
 
 let pos=50;
@@ -313,7 +323,7 @@ $('expand').onclick=()=>{
   const zoom=stage.classList.toggle('zoom');
   $('expand').setAttribute('aria-pressed',zoom);
   $('expand').innerHTML=icon(zoom?'close':'expand');
-  document.querySelectorAll('header,.panel,.catalog,footer').forEach(el=>el.inert=zoom);
+  document.querySelectorAll('header,.panel,.labtools,.catalog,footer').forEach(el=>el.inert=zoom);
 };
 function move(e) {
   const r=stage.getBoundingClientRect();
@@ -338,12 +348,13 @@ document.onkeydown=e=>{
 $('save').onclick=async()=>{
   if(!photo)return;
   $('save').disabled=true;
-  const name=state.look;
+  const name=state.look, edge=state.edge, details=info;
   try {
     toast('processing');
-    const result=await full(scale(photo,4096),name,options());
+    const result=await full(scale(photo,edge==="plain"?4096:3200),recipe(),options());
     const canvas=document.createElement('canvas');
     paint(canvas,result);
+    frame(canvas,edge,details);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93));
     const a=document.createElement('a');
     a.download='filmlook-'+name+'.jpg';
@@ -362,8 +373,8 @@ $('link').onclick=async()=>{
   catch {prompt(t('share'),url.href);}
 };
 $('code').onclick=()=>{
-  const recipe = JSON.stringify(state.look);
-  $('snippet').textContent="import { applyLook } from 'filmlook';\n\nconst look = "+recipe+";\nconst result = applyLook(imageData, look, "+JSON.stringify(options(),null,2)+");";
+  const code = "developLook("+JSON.stringify(state.look)+", "+JSON.stringify(develop(state),null,2)+")";
+  $('snippet').textContent="import { applyLook, developLook } from 'filmlook';\n\nconst look = "+code+";\nconst result = applyLook(imageData, look, "+JSON.stringify(options(),null,2)+");";
   $('dialog').showModal();
 };
 $('close').onclick=()=>$('dialog').close();
@@ -389,6 +400,8 @@ if ($('tour')) {
     catch {prompt(t('copy'),command);}
   };
 }
+const room=bindRoom({state,render,controls,select,filter,populate,t,toast,label,info:()=>info});
+bindStudio({state,recipe,options,processor,scale,paint,load,select,filter,t,toast,keys,label});
 language();
 filter('all');
 select(state.look);

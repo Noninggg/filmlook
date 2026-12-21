@@ -96,6 +96,22 @@ Select a camera or film name to open its preset in the editor. Use the ID in `ap
 
 Model and film names identify creative references. These are independent interpretations without manufacturer calibration or endorsement. The iPhone 6 family uses 8 MP and 12 MP detail limits on larger inputs. Existing preset IDs remain compatible. Full-size examples are in [`docs/examples`](docs/examples).
 
+## Darkroom
+
+Use `developLook` to build a new recipe with exposure (−2 to +2 stops), temperature (−1 to +1), absolute grain and light leak amounts (0 to 1), or a calendar stamp. Omit a setting to keep the preset default. Pass `stamp: false` to remove the date.
+
+```ts
+import { applyLook, developLook, readCameraInfo } from 'filmlook';
+
+const look = developLook('iphone-6', {
+  exposure: -0.25, temperature: 0.1, grain: 0.35, leak: 0.12, stamp: '2003-07-18'
+});
+const result = applyLook(imageData, look, { seed: 7 });
+const caption = readCameraInfo(jpegBytes); // Uint8Array of encoded JPEG data
+```
+
+`readCameraInfo` returns a caption with the available model, focal length, aperture, shutter speed and ISO, or an empty string. Frame layout is handled by the web editor.
+
 ## Options
 
 ```ts
@@ -179,7 +195,11 @@ Everything runs on the CPU with typed arrays, and blur cost does not grow with r
 
 ## Demo
 
-`npm run demo` builds `demo/index.html`, a standalone editor in Korean, English, Simplified Chinese and Japanese. Drop in a photo and use the arrow keys to switch looks. In Compare mode, drag the divider or move it with the arrow keys. The heart saves a preset in local storage. The hosted demo can copy a link containing just the settings. The offline file offers a code snippet instead. JPEG exports are capped at 4096 px on the longest edge.
+`npm run demo` builds `demo/index.html`, a standalone editor in Korean, English, Simplified Chinese and Japanese. Drop in a photo and use the arrow keys to switch looks. In Compare mode, drag the divider or move it with the arrow keys. The heart saves a preset in local storage. The hosted demo can copy a link containing just the settings. The offline file offers a code snippet instead. Single-image exports process up to 4096 px on the long edge (3200 px before adding a frame).
+
+Open **Darkroom** to fine-tune a preset, roll a random variation, add a date, or choose an instant, film or EXIF frame. An EXIF frame needs a JPEG with supported camera metadata. Check the caption before posting. Saved recipes stay in this browser. Shared links carry settings including any custom date, without your image, recipe name or EXIF data.
+
+**Live camera** requires permission on HTTPS or localhost. Capture a still and use Save JPEG to export it. **Film strip** combines 2–6 photos in selection order. **Batch edit** processes up to 12 photos sequentially (2400 px long edge) for individual JPEGs or a ZIP. File sharing is available on supporting devices.
 
 The sample scene is AI-generated. The demo embeds Pretendard Variable under the [SIL Open Font License](demo/OFL.txt). Add each new preset to `demo/gear.js` with its illustration, palette and translated description.
 

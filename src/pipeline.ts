@@ -119,3 +119,31 @@ export function extendPreset(base: Look, overrides: PresetOverrides): Recipe {
   }
   return result;
 }
+
+/** Extra exposure (stops) and warmth, plus absolute grain and leak levels. */
+export interface DarkroomSettings {
+  exposure?: number;
+  temperature?: number;
+  grain?: number;
+  leak?: number;
+  /** Local calendar date in YYYY-MM-DD format. False removes the stamp. */
+  stamp?: string | false;
+}
+
+/** Prepare a reusable recipe without modifying the preset. */
+export function developLook(base: Look, settings: DarkroomSettings = {}): Recipe {
+  const overrides: PresetOverrides = {};
+  const {exposure = 0, temperature = 0, grain, leak, stamp} = settings;
+  if (grain !== undefined) overrides.grain = {amount: clamp(grain)};
+  if (leak !== undefined) overrides.lightLeak = {amount: clamp(leak)};
+  if (stamp === false) overrides.dateStamp = false;
+  else if (stamp !== undefined) {
+    const date = new Date(stamp);
+    if (!/^\d{4}-\d\d-\d\d$/.test(stamp) || !Number.isFinite(+date) || date.toISOString().slice(0,10) !== stamp)
+      throw new RangeError('filmlook: expected a valid YYYY-MM-DD stamp');
+    overrides.dateStamp = {text: "'" + stamp.slice(2).replace(/-/g, ' '), color: '#ff943d'};
+  }
+  const steps = extendPreset(base, overrides);
+  if (!exposure && !temperature) return steps;
+  return [...steps, {effect:'adjust', exposure:clamp(exposure,-2,2), temperature:clamp(temperature,-1,1)}];
+}

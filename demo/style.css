@@ -203,3 +203,41 @@ dialog pre{max-height:50vh}
  .bar #save{padding:0}
  html:lang(ja) #tabs button{padding:0 4px;font-size:11px}
 }
+
+/* Darkroom */
+.modes,.labrow,.labtools,#dark label{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.modes,.labtools{padding:4px;border-radius:14px;background:#1725190d}
+.modes{margin-bottom:12px;z-index:1}
+.modes button,.labtools button{flex:1;height:37px;padding:0 5px;font-size:14px}
+.modes [aria-pressed=true],.labtools button:hover{background:white;color:var(--accent);box-shadow:0 1px 4px #0001}
+.labtools{margin:14px auto 0;width:min(100%,560px)}
+.labtools button+button{border-left-color:var(--line)}
+.panel:has(#dark:not([hidden])) :is(.top,#gallery,#details){display:none}
+.panel:has(#dark:not([hidden])){display:flex;gap:0;justify-content:flex-start}
+#dark{font-size:14px;z-index:1}
+#dark output{font-variant-numeric:tabular-nums;color:var(--accent)}
+#dark input[type=range]{margin:0;height:30px}
+.labrow{margin-top:7px}
+.labrow select,.labrow input[type=date],#dark button,#shareFiles,#zip{font:inherit;border-radius:9px;color:var(--ink);background:#ffffffb8;border:1px solid var(--line);min-width:0;max-width:100%;padding:6px 9px;height:39px}
+.labrow select,#remember,#roll{flex:1}
+#edge{max-width:65%}
+#day{max-width:58%}
+#dark #removeLook{width:40px;font-size:20px}
+#dated{width:18px;height:18px;accent-color:var(--accent)}
+#infoLine{overflow-wrap:anywhere}
+#labDialog{width:min(460px,94vw);max-height:90dvh;padding:18px}
+#labDialog .labrow:first-child{margin:0 0 10px}
+#labDialog canvas,#results img{display:block;width:100%;object-fit:contain;max-height:52dvh;border-radius:10px;background:#151716}
+#results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#results a:only-child{grid-column:1/-1}
+#labDialog a{color:var(--accent);font-size:14px;text-align:center;overflow-wrap:anywhere}
+#labDialog p{line-height:1.5}
+#labDialog .primary{width:auto}
+#labDialog #pickMany{width:100%}
+@media(max-width:900px){
+ .modes{grid-column:1/-1}
+ .adjust{grid-row:2/5}
+ .editor:has(#dark:not([hidden])) #stage:not(.zoom){position:sticky;top:6px;z-index:3;flex:none;max-height:37dvh;width:100%}
+ .labtools button{font-size:13px}
+}
+#after,#previous{background:#1d201f}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Added `developLook` and `readCameraInfo` for reusable settings and JPEG camera captions.
+- Added Darkroom controls, custom dates, random rolls, local recipe storage, sharing and three frame styles in four languages.
+- Added live camera preview and capture, multi-photo film strips and batch JPEG/ZIP export. All processing stays on device.
+
 ## 0.1.5
 
 - Added iPhone 6, 6 Plus, 6s and 6s Plus presets with individual color palettes and four-language studio descriptions.
