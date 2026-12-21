@@ -389,7 +389,7 @@ if ($('tour')) {
     tour.showModal();
     if(!player.src) {
       player.poster='./poster.jpg';
-      player.src='./studio.mp4';
+      player.src='./studio.mp4?v=sound1';
     }
     player.play().catch(()=>{}); // Native controls remain available if autoplay is disabled.
   };
