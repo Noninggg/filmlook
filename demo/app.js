@@ -303,6 +303,7 @@ $('random').onclick=()=>{
 };
 $('reset').onclick=()=>{
   Object.assign(state,defaults,{strength:100,seed:7,stamp:true});
+  $('savedLooks').value='';
   controls();render();populate();toast('resetDone');
 };
 $('intensity').oninput=e=>{state.strength=+e.target.value;controls();render();};

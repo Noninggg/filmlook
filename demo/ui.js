@@ -90,6 +90,7 @@ export const words = {
   strength:['필터 강도','Intensity','滤镜强度','フィルターの強さ'],
   stamp:['날짜 표시','Date stamp','日期水印','日付表示'],
   random:['랜덤 필터','Surprise me','随机滤镜','ランダムに選ぶ'],
+  resetDefaults:['기본값으로 초기화','Reset to defaults','恢复默认设置','初期設定に戻す'],
   reset:['설정 초기화','Reset settings','重置设置','設定をリセット'],
   collection:['필터 컬렉션','Collection','滤镜库','フィルター一覧'],
   all:['전체','All','全部','すべて'],

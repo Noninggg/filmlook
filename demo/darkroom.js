@@ -53,6 +53,12 @@ export function frame(canvas,edge,info) {
 }
 export function bindRoom({state,render,controls,select,filter,populate,t,toast,label,info}) {
   function mode(edit) {
+    const reset=$('reset');
+    if(edit) $('dark').prepend(reset);
+    else $('random').after(reset);
+    reset.dataset.tip=edit?'resetDefaults':'reset';
+    reset.title=t(reset.dataset.tip);
+    reset.setAttribute('aria-label',reset.title);
     $('dark').hidden=!edit;
     $('lookMode').setAttribute('aria-pressed',!edit);
     $('editMode').setAttribute('aria-pressed',edit);

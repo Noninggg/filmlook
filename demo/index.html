@@ -195,6 +195,11 @@ input[type=range]::-moz-range-thumb{background:white;border:5px solid var(--acce
 .actions{gap:9px}
 .actions button{background:#ffffffa8;color:var(--accent);height:45px}
 #random{flex:1}
+.actions #reset{padding:0}
+.actions #reset span{display:none}
+#dark button#reset{margin:0 0 12px auto;padding:0 12px;gap:6px;color:var(--accent);font-weight:620}
+#dark #reset svg{width:16px;height:16px}
+#dark button#reset:hover{background:white}
 .catalog{margin:31px 0 25px}
 .catalogHead{gap:24px;margin-bottom:14px}
 h2{font-size:22px;letter-spacing:-.04em;font-weight:740}
@@ -415,7 +420,7 @@ dialog pre{max-height:50vh}
         <input type="range" id="intensity" min="0" max="100">
         <div class="actions">
           <button id="random" data-icon="shuffle"><span data-t="random"></span></button>
-          <button id="reset" data-icon="reset" data-tip="reset"></button>
+          <button id="reset" data-icon="reset" data-tip="reset"><span data-t="resetDefaults"></span></button>
         </div>
       </div>
     </section>
@@ -526,6 +531,12 @@ dialog pre{max-height:50vh}
   }
   function bindRoom({ state: state2, render: render2, controls: controls2, select: select2, filter: filter2, populate: populate2, t: t2, toast: toast2, label: label2, info: info2 }) {
     function mode(edit) {
+      const reset = $("reset");
+      if (edit) $("dark").prepend(reset);
+      else $("random").after(reset);
+      reset.dataset.tip = edit ? "resetDefaults" : "reset";
+      reset.title = t2(reset.dataset.tip);
+      reset.setAttribute("aria-label", reset.title);
       $("dark").hidden = !edit;
       $("lookMode").setAttribute("aria-pressed", !edit);
       $("editMode").setAttribute("aria-pressed", edit);
@@ -1130,6 +1141,7 @@ dialog pre{max-height:50vh}
     strength: ["\uD544\uD130 \uAC15\uB3C4", "Intensity", "\u6EE4\u955C\u5F3A\u5EA6", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u5F37\u3055"],
     stamp: ["\uB0A0\uC9DC \uD45C\uC2DC", "Date stamp", "\u65E5\u671F\u6C34\u5370", "\u65E5\u4ED8\u8868\u793A"],
     random: ["\uB79C\uB364 \uD544\uD130", "Surprise me", "\u968F\u673A\u6EE4\u955C", "\u30E9\u30F3\u30C0\u30E0\u306B\u9078\u3076"],
+    resetDefaults: ["\uAE30\uBCF8\uAC12\uC73C\uB85C \uCD08\uAE30\uD654", "Reset to defaults", "\u6062\u590D\u9ED8\u8BA4\u8BBE\u7F6E", "\u521D\u671F\u8A2D\u5B9A\u306B\u623B\u3059"],
     reset: ["\uC124\uC815 \uCD08\uAE30\uD654", "Reset settings", "\u91CD\u7F6E\u8BBE\u7F6E", "\u8A2D\u5B9A\u3092\u30EA\u30BB\u30C3\u30C8"],
     collection: ["\uD544\uD130 \uCEEC\uB809\uC158", "Collection", "\u6EE4\u955C\u5E93", "\u30D5\u30A3\u30EB\u30BF\u30FC\u4E00\u89A7"],
     all: ["\uC804\uCCB4", "All", "\u5168\u90E8", "\u3059\u3079\u3066"],
@@ -1496,6 +1508,7 @@ self.onmessage = ({data}) => {
   };
   $3("reset").onclick = () => {
     Object.assign(state, defaults, { strength: 100, seed: 7, stamp: true });
+    $3("savedLooks").value = "";
     controls();
     render();
     populate();

@@ -82,6 +82,11 @@ input[type=range]::-moz-range-thumb{background:white;border:5px solid var(--acce
 .actions{gap:9px}
 .actions button{background:#ffffffa8;color:var(--accent);height:45px}
 #random{flex:1}
+.actions #reset{padding:0}
+.actions #reset span{display:none}
+#dark button#reset{margin:0 0 12px auto;padding:0 12px;gap:6px;color:var(--accent);font-weight:620}
+#dark #reset svg{width:16px;height:16px}
+#dark button#reset:hover{background:white}
 .catalog{margin:31px 0 25px}
 .catalogHead{gap:24px;margin-bottom:14px}
 h2{font-size:22px;letter-spacing:-.04em;font-weight:740}
