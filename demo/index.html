@@ -1197,7 +1197,7 @@ dialog pre{max-height:50vh}
     $3("language").add(option);
   }
   var category = "all";
-  var t = (id) => words[id][lang];
+  var t = (id) => words[id]?.[lang] ?? id;
   var label = (key) => key === "early-phone" ? t("firstPhone") : F2.presets[key].label;
   var hasStamp = (key) => F2.presets[key].steps.some((s) => s.effect === "dateStamp");
   var frames = $3("frames");

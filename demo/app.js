@@ -30,7 +30,7 @@ for(const {code,label} of languages) {
   $('language').add(option);
 }
 let category = 'all';
-const t = id => words[id][lang];
+const t = id => words[id]?.[lang] ?? id;
 const label = key => key==='early-phone' ? t('firstPhone') : F.presets[key].label;
 const hasStamp = key => F.presets[key].steps.some(s => s.effect === 'dateStamp');
 const frames = $('frames');
