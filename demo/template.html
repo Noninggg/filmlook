@@ -73,7 +73,13 @@
       </div>
     </section>
   </div>
+  <nav class="creative">
+    <button id="machine" data-tool="machine" data-icon="history"><span data-t="machine"></span></button>
+    <button data-tool="booth" data-icon="grid"><span data-t="booth"></span></button>
+    <button data-tool="movie" data-icon="play"><span data-t="movie"></span></button>
+  </nav>
   <nav class="labtools">
+    <button data-tool="blind" data-t="blind"></button><button data-tool="sheet" data-t="sheet"></button>
     <button id="live" data-t="live"></button><button id="strip" data-t="strip"></button><button id="batch" data-t="batch"></button>
   </nav>
   <section class="catalog">
@@ -97,6 +103,13 @@
   </footer>
   <!-- PAGES_INFO -->
 </main>
+<dialog id="studio20" aria-labelledby="toolHeading">
+  <div class="toolHead"><h2 id="toolHeading"></h2><button id="exitTool" data-icon="close" data-tip="close"></button></div>
+  <div id="surface"></div>
+  <div id="toolStatus" role="status"></div>
+  <div id="toolInputs"></div>
+  <div id="toolOutput"></div>
+</dialog>
 <dialog id="labDialog" aria-labelledby="labTitle">
   <div class="labrow"><h2 id="labTitle"></h2><button id="labClose" data-icon="close" data-tip="close"></button></div>
   <div id="capture">

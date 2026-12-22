@@ -1,4 +1,5 @@
 // Build the static project site separately from the self-contained offline demo.
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 
@@ -33,3 +34,7 @@ if (/<script\b[^>]*\bsrc=/.test(html) || !/<script id="lib">[^<]+/.test(html))
   throw Error('Pages must include its matching editor and worker library');
 writeFileSync(dir + '/index.html', html);
 writeFileSync(dir + '/.nojekyll', '');
+
+// Keep the offline snapshot in sync with the generated editor.
+const revision = createHash('sha256').update(html).digest('hex').slice(0,16);
+writeFileSync(dir + '/sw.js', readFileSync('demo/sw.js','utf8').replace('BUILD_REVISION',revision));

@@ -7,3 +7,4 @@ export type {
   ApplyOptions, Color, CurvePoints, EffectName, EffectParams, FilmImage, GlowParams, ImageLike, Lut3D, Preset, Recipe, Step,
 } from './types';
 export { readCameraInfo } from './exif';
+export { cameraTimeline, timelineAt, applyYear } from './timeline';

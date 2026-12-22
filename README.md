@@ -96,6 +96,29 @@ Select a camera or film name to open its preset in the editor. Use the ID in `ap
 
 Model and film names identify creative references. These are independent interpretations without manufacturer calibration or endorsement. The iPhone 6 family uses 8 MP and 12 MP detail limits on larger inputs. Existing preset IDs remain compatible. Full-size examples are in [`docs/examples`](docs/examples).
 
+## Time Machine
+
+**[Open the editor](https://noninggg.github.io/filmlook/)**, load a photo and choose **Time Machine** underneath the editor. Scrub through seven camera presets from 1997 to 2015. Pick a year to apply its preset in the editor, or save the timeline as a photo or a 10.5-second video.
+
+```ts
+import { applyYear, cameraTimeline, timelineAt } from 'filmlook';
+
+const phone = applyYear(imageData, 2007);
+const transition = applyYear(imageData, 2005, { seed: 7 });
+const { left, right, mix } = timelineAt(2005);
+console.log(left.year, right.year, mix); // 2003, 2007, 0.5
+console.log(cameraTimeline.map(stop => stop.year));
+```
+
+The library uses existing presets with date stamps off by default. Fractional years are supported. Between stops the API blends rendered pixels with smoothstep interpolation. Years outside the timeline clamp to its endpoints. Use the timeline for an approximation of the era, not camera identification.
+
+### Studio tools
+
+- **Before & after** exports a five-second wipe between the original and your current edit. Both movie tools use browser-native recording with optional synthesized sound. Keep the tab active while recording. Output is 720 × 900 MP4 or WebM depending on support. JPEG export is available without video support.
+- **Photo Booth** arranges four selected images or timed camera shots on one 1440 × 1660 print. Select a preset first and choose an ivory, black or rose border. Camera permission is only requested for live capture.
+- **Blind test** hides two preset names until you pick a result. **Contact sheet** renders all 20 labeled looks in a single JPEG.
+- **Offline use** is available after an online visit in browsers with service workers and available storage. Install from the browser menu or use Add to Home Screen. The editor caches app files and the sample photo. The introduction video needs a connection. User photos stay on the device.
+
 ## Darkroom
 
 Use `developLook` to build a new recipe with exposure (−2 to +2 stops), temperature (−1 to +1), absolute grain and light leak amounts (0 to 1), or a calendar stamp. Omit a setting to keep the preset default. Pass `stamp: false` to remove the date.

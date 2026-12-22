@@ -1,3 +1,4 @@
+import {creative} from './creative.js';
 import {defaults,settings,develop,metadata,frame,bindRoom} from './darkroom.js';
 import {bindStudio} from './studio.js';
 import {collection, drawGear} from './gear.js';
@@ -324,7 +325,7 @@ $('expand').onclick=()=>{
   const zoom=stage.classList.toggle('zoom');
   $('expand').setAttribute('aria-pressed',zoom);
   $('expand').innerHTML=icon(zoom?'close':'expand');
-  document.querySelectorAll('header,.panel,.labtools,.catalog,footer').forEach(el=>el.inert=zoom);
+  document.querySelectorAll('header,.panel,.creative,.labtools,.catalog,footer').forEach(el=>el.inert=zoom);
 };
 function move(e) {
   const r=stage.getBoundingClientRect();
@@ -403,7 +404,11 @@ if ($('tour')) {
 }
 const room=bindRoom({state,render,controls,select,filter,populate,t,toast,label,info:()=>info});
 bindStudio({state,recipe,options,processor,scale,paint,load,select,filter,t,toast,keys,label});
+creative({state,source:()=>source,processor,paint,scale,recipe,options,info:()=>info,select,filter,keys,label,t,toast});
 language();
 filter('all');
 select(state.look);
 load();
+if ($('tour') && 'serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{}); // Offline storage may be disabled.
+}

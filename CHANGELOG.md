@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Travel through seven camera eras from 1997 to 2015 with the new `cameraTimeline`, `timelineAt` and `applyYear` APIs.
+- Export Time Machine and before/after videos with optional synthesized sound, or save a JPEG.
+- Arrange four pictures in Photo Booth, compare unlabeled looks and export a 20-preset contact sheet.
+- Install the four-language editor for offline editing after the first visit. No new runtime dependencies.
+
 ## 0.1.7
 
 - Added `developLook` and `readCameraInfo` for reusable settings and JPEG camera captions.
