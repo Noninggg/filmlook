@@ -248,7 +248,7 @@ dialog pre{max-height:50vh}
 #after,#previous{background:#1d201f}
 
 /* Studio tools */
-.creative,.toolHead,#toolInputs,#toolOutput,.ticks,#surface,#toolInputs label{display:flex;align-items:center;justify-content:center;gap:8px}
+.creative,.toolHead,#toolInputs,#toolOutput,.timelinePicker,#surface,#toolInputs label{display:flex;align-items:center;justify-content:center;gap:8px}
 .creative{margin:18px auto 0;width:min(100%,660px)}
 .creative button{flex:1;background:#fff9;border:1px solid var(--line);color:var(--ink);height:48px}
 .creative #machine{background:var(--accent);color:#fff}
@@ -271,14 +271,16 @@ dialog pre{max-height:50vh}
 #toolInputs select,#toolInputs button:not(.primary),#toolOutput button,#toolOutput a{border-radius:10px;font:inherit;padding:0 12px;color:var(--ink);background:white;border:1px solid var(--line);height:41px}
 #toolOutput:not(:empty){margin-top:12px}
 #toolOutput a{display:flex;align-items:center;background:var(--accent);color:white;text-decoration:none;font-weight:650}
-.ticks{flex-basis:100%;justify-content:space-between;gap:0}
-#toolInputs .ticks button{min-width:0;padding:0 4px;height:34px;border:0;font-size:12px;font-weight:650;background:none}
-#toolInputs .ticks button[aria-pressed=true]{color:var(--accent);background:var(--tint)}
 @media(max-width:680px){
  .creative{gap:5px;margin-top:12px}.creative button{font-size:13px;padding:0 4px;gap:4px;height:44px}
  .creative svg{width:15px}.labtools button{flex:1 1 28%;font-size:12px}
  #studio20{padding:12px}
  #toolInputs button,#toolInputs select{padding:0 8px;font-size:13px}
- #toolInputs .ticks button{font-size:11px}
 }
 @media(max-width:420px){.creative button{height:56px;flex-direction:column;white-space:normal}}
+
+
+.timelinePicker{flex:0 0 100%;min-width:0}
+#toolInputs .timelinePicker select{flex:1;width:0;min-width:0;font-weight:620;text-align:center;text-overflow:ellipsis}
+#toolInputs .timelinePicker button{font-size:25px;line-height:1;color:var(--accent)}
+#studio20[data-mode=machine] #toolInputs input[type=range]{height:32px}

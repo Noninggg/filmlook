@@ -37,3 +37,8 @@ it('links every documented preset to the matching live editor look', () => {
   expect(links.map(([,id])=>id)).toEqual(presetNames);
   for (const [,id,url] of links) expect(new URL(url).searchParams.get('look')).toBe(id);
 });
+
+it('keeps time machine years in sync with the studio catalogue', async()=>{
+  const {cameraTimeline}=await import('../src/index');
+  for(const stop of cameraTimeline)expect(collection[stop.look][1]).toBe(stop.year);
+});

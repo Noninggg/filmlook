@@ -98,17 +98,22 @@ Model and film names identify creative references. These are independent interpr
 
 ## Time Machine
 
-**[Open the editor](https://noninggg.github.io/filmlook/)**, load a photo and choose **Time Machine** underneath the editor. Scrub through seven camera presets from 1997 to 2015. Pick a year to apply its preset in the editor, or save the timeline as a photo or a 10.5-second video.
+**[Open the editor](https://noninggg.github.io/filmlook/)**, load a photo and choose **Time Machine** underneath the editor. Browse all 20 looks from 1954 to 2023. Select a year and model from the list, use the arrows or drag the slider. The selected look loads first. When all looks are ready, play or record a 20-second tour with one second per look. You can also save a still or apply the selected preset in the editor.
 
 ```ts
-import { applyYear, cameraTimeline, timelineAt } from 'filmlook';
+import { applyYear, cameraTimeline, timelineAt, applyTimelineIndex, timelineAtIndex } from 'filmlook';
 
 const phone = applyYear(imageData, 2007);
 const transition = applyYear(imageData, 2005, { seed: 7 });
 const { left, right, mix } = timelineAt(2005);
 console.log(left.year, right.year, mix); // 2003, 2007, 0.5
-console.log(cameraTimeline.map(stop => stop.year));
+// Pick a specific model even when several models share a year.
+const plus = cameraTimeline.findIndex(stop => stop.look === 'iphone-6-plus');
+const still = applyTimelineIndex(imageData, plus);
+const fade = timelineAtIndex(plus - 0.5); // iPhone 6 → iPhone 6 Plus
 ```
+
+Version 0.3 expands the range of `applyYear` and `timelineAt`. For years with multiple models (2014 and 2015), calendar-based calls use the first listed model, preserving iPhone 6 and 6s at those years. For the complete sequence, use `applyTimelineIndex` or `timelineAtIndex` with a zero-based index. Fractional indices crossfade adjacent entries even when both share a year.
 
 The library uses existing presets with date stamps off by default. Fractional years are supported. Between stops the API blends rendered pixels with smoothstep interpolation. Years outside the timeline clamp to its endpoints. Use the timeline for an approximation of the era, not camera identification.
 

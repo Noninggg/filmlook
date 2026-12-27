@@ -118,25 +118,33 @@ export function creative({state,source,processor,paint,scale,recipe,options,info
         fit(m,raw,-64,-64,848,788,true);
       }
       const range=element('input',inputs);
-      range.type='range';range.min=0;range.max=isMovie?1000:(stops.length-1)*100;
+      const last=stops.length-1;
+      range.type='range';range.min=0;range.max=isMovie?1000:last;
       range.value=isMovie?500:0;
       range.setAttribute('aria-label',t(isMovie?'compare':'year'));
-      const ticks=element('div',inputs);
-      ticks.className='ticks';
-      let position=0,chosen=stops[0].look;
+      const caption=stop=>stop.year+' · '+label(stop.look);
+      let menu,prev,next,use,recordButton,selected=0,shown=-1;
       const ink='#20241f';
+      function sync(index) {
+        selected=index;
+        const stop=stops[index];
+        menu.value=stop.look;
+        prev.disabled=index===0;
+        next.disabled=index===last;
+        range.value=index;
+        range.style.setProperty('--fill',100*index/last+'%');
+        range.setAttribute('aria-valuetext',caption(stop));
+        use.disabled=!images.has(stop.look);
+        save.disabled=use.disabled;
+      }
       function draw(value){
-        position=value;
-        const x=isMovie?0:value/100, i=Math.floor(x),u=x-i;
-        const left=stops[i],right=stops[i+1]||left;
-        const year=left.year+(right.year-left.year)*u;
-        const mix=F.timelineAt(year).mix;
-        const focus=u<.5?left:right;
-        chosen=isMovie?state.look:focus.look;
+        const {left,right,mix}=F.timelineAtIndex(isMovie?0:value);
+        const focus=mix<.5?left:right;
+        const index=stops.indexOf(focus);
         ctx.fillStyle='#faf8ef';ctx.fillRect(0,0,720,900);
         ctx.fillStyle=ink;ctx.font='bold 38px Studio, sans-serif';ctx.fillText('filmlook',32,59);
         ctx.font='600 21px monospace';ctx.textAlign='right';
-        ctx.fillText(isMovie?'BEFORE  /  AFTER':'TIME MACHINE    '+String(stops.indexOf(focus)+1).padStart(2,'0')+' / 07',688,56);
+        ctx.fillText(isMovie?'BEFORE  /  AFTER':'TIME MACHINE    '+String(index+1).padStart(2,'0')+' / '+stops.length,688,56);
         ctx.textAlign='left';ctx.drawImage(matte,0,88);
         if(isMovie){
           const cut=720*(1-value/1000);
@@ -153,34 +161,58 @@ export function creative({state,source,processor,paint,scale,recipe,options,info
         ctx.fillText(isMovie?label(state.look):String(focus.year),32,821,655);
         ctx.font='500 26px Studio, sans-serif';
         ctx.fillText(isMovie?t('original')+'   /   '+t('strength')+' '+state.strength+'%':label(focus.look),33,865,655);
-        range.value=value;range.style.setProperty('--fill',100*value/range.max+'%');
-        range.setAttribute('aria-valuetext',isMovie?Math.round(value/10)+'%':String(Math.round(year)));
-        for(const [n,b] of [...ticks.children].entries())b.setAttribute('aria-pressed',n===stops.indexOf(focus));
+        if(isMovie){
+          range.value=value;
+          range.style.setProperty('--fill',100*value/range.max+'%');
+          range.setAttribute('aria-valuetext',Math.round(value/10)+'%');
+        }else{
+          if(selected!==index)sync(index);
+          shown=index;
+        }
       }
       const stopPlay=()=>{cancelAnimationFrame(animation);play.textContent=t('playClip');animation=0;};
-      function moveTo(target){
+      function moveTo(index){
         stopPlay();
-        const from=position,start=performance.now();
-        if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(target);return;}
-        function step(){
-          const u=Math.min(1,(performance.now()-start)/300);
-          draw(from+(target-from)*(u*(2-u)));
-          animation=u===1?0:requestAnimationFrame(step);
+        sync(index);
+        if(!images.has(stops[index].look))return;
+        const animate=shown!==index && shown>=0 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // A direct selection should not flash every intervening camera.
+        const old=animate?canvas(c.width,c.height):null;
+        if(old)old.getContext('2d').drawImage(c,0,0);
+        draw(index);
+        if(!old)return;
+        const start=performance.now();
+        function fade(){
+          const u=Math.min(1,(performance.now()-start)/240);
+          draw(index);
+          ctx.globalAlpha=1-u*u*(3-2*u);ctx.drawImage(old,0,0);ctx.globalAlpha=1;
+          animation=u===1?0:requestAnimationFrame(fade);
         }
-        step();
+        fade();
       }
-      range.oninput=()=>{stopPlay();draw(+range.value);};
-      range.onchange=()=>{if(!isMovie)moveTo(Math.round(+range.value/100)*100);};
-      if(!isMovie)stops.forEach(({year},i)=>button(ticks,year,()=>{moveTo(i*100);}));
-      else ticks.hidden=true;
-      const duration=isMovie?5:10.5;
+      range.oninput=()=>isMovie?drawComparison():moveTo(+range.value);
+      function drawComparison(){stopPlay();draw(+range.value);}
+      if(!isMovie){
+        const row=element('div',inputs);
+        row.className='timelinePicker';
+        prev=button(row,'‹',()=>moveTo(Math.max(0,selected-1)));
+        prev.setAttribute('aria-label',t('prev'));
+        menu=element('select',row);
+        menu.setAttribute('aria-label',t('looks'));
+        for(const stop of stops)menu.add(new Option(caption(stop),stop.look));
+        menu.onchange=()=>moveTo(menu.selectedIndex);
+        next=button(row,'›',()=>moveTo(Math.min(last,selected+1)));
+        next.setAttribute('aria-label',t('next'));
+      }
+      const duration=isMovie?5:stops.length;
       function travel(p) {
         if(isMovie)return 500-500*Math.cos(Math.PI*2*p);
-        const pos=p*7;
-        return Math.min(600,100*(Math.floor(pos)+Math.max(0,(pos%1-.55)/.45)));
+        const pos=p*stops.length;
+        return Math.min(last,Math.floor(pos)+Math.max(0,(pos%1-.6)/.4));
       }
       const play=button(inputs,t('playClip'),()=>{
-        if(animation){stopPlay();return;}
+        if(play.textContent===t('stopClip')){stopPlay();return;}
+        stopPlay();
         play.textContent=t('stopClip');
         const start=performance.now();
         function tick(){
@@ -190,11 +222,11 @@ export function creative({state,source,processor,paint,scale,recipe,options,info
         }
         tick();
       });
-      if(!isMovie)button(inputs,t('useLook'),()=>apply(chosen));
+      if(!isMovie)use=button(inputs,t('useLook'),()=>apply(stops[selected].look));
       if(movieType()){
         const sound=element('label',inputs,t('soundOn'));
         const check=element('input',sound);check.type='checkbox';check.checked=true;
-        button(inputs,t('recordClip'),async()=>{
+        recordButton=button(inputs,t('recordClip'),async()=>{
           stopPlay();clear();busy(true);
           const blob=await record(c,duration,p=>{
             draw(travel(p));
@@ -205,18 +237,35 @@ export function creative({state,source,processor,paint,scale,recipe,options,info
           offer(blob,'filmlook-'+mode+(blob.type==='video/mp4'?'.mp4':'.webm'));
         },true);
       }
-      button(inputs,t('saveImage'),async()=>{stopPlay();offer(await jpeg(c),'filmlook-'+mode+'.jpg');});
-      const list=isMovie?[state.look]:stops.map(x=>x.look);
-      busy(true);
-      for(const key of list){
-        status.textContent=t('processing')+' '+(images.size+1)+' / '+list.length;
-        const img=await render(data,key,isMovie);
+      const save=button(inputs,t('saveImage'),async()=>{
+        stopPlay();
+        if(!isMovie)draw(selected);
+        offer(await jpeg(c),'filmlook-'+mode+'.jpg');
+      });
+      if(isMovie){
+        busy(true);status.textContent=t('processing');
+        const img=await render(data,state.look,true);
         if(!active())return;
-        if(isMovie)frame(img,state.edge,info());
-        images.set(key,img);
-        if(images.size===1)draw(+range.value);
+        frame(img,state.edge,info());images.set(state.look,img);
+        draw(+range.value);busy(false);
+      }else{
+        // Let people browse immediately. Prioritize their choice over prefetching.
+        play.disabled=true;
+        if(recordButton)recordButton.disabled=true;
+        sync(0);
+        while(images.size<stops.length){
+          const target=stops[selected];
+          const stop=images.has(target.look)?stops.find(s=>!images.has(s.look)):target;
+          status.textContent=t('processing')+' '+(images.size+1)+' / '+stops.length;
+          const img=await render(data,stop.look);
+          if(!active())return;
+          images.set(stop.look,img);
+          if(stop===stops[selected])moveTo(selected);
+        }
+        play.disabled=false;
+        if(recordButton)recordButton.disabled=false;
       }
-      status.textContent=movieType()?'':t('noMovie');busy(false);
+      status.textContent=movieType()?'':t('noMovie');
     }
 
     function booth(){

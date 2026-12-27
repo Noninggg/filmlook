@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Expanded Time Machine from seven looks to all 20 camera, phone, cinema and film presets spanning 1954–2023.
+- Added a model picker, previous/next controls, prioritized previews and a 20-second video export.
+- Added `timelineAtIndex` and `applyTimelineIndex` to address every stop and blend models from the same year. Year-based APIs use the first model of each year and clamp to the expanded range.
+
 ## 0.2.0
 
 - Travel through seven camera eras from 1997 to 2015 with the new `cameraTimeline`, `timelineAt` and `applyYear` APIs.
